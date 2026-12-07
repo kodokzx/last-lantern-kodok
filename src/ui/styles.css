@@ -1308,6 +1308,52 @@ p {
 }
 
 @media (orientation: landscape) and (max-height: 520px) {
+  /* a phone on its side: two rows of lands have to fit between the ribbon and the difficulty buttons */
+  .select header {
+    min-height: calc(var(--sat) + 6px + var(--bar));
+    padding-top: calc(var(--sat) + 6px);
+  }
+  .select header .ribbon {
+    --rh: 34px;
+    font-size: 17px;
+  }
+  .select header .rbtn {
+    top: calc(var(--sat) + 6px);
+  }
+  .levels {
+    align-content: safe center;
+    gap: 4px 10px;
+    padding-top: 6px;
+    padding-bottom: 2px;
+    /* each card is as wide as a frame that leaves room for its name and stars in half the height left over */
+    max-width: calc(4 * (((100dvh - var(--sat) - var(--sab) - 132px) / 2 - 36px) * 1.96) + 30px + var(--sal) + var(--sar) + 2 * clamp(10px, 3vw, 44px));
+  }
+  .lv {
+    gap: 1px;
+  }
+  .lv .frame {
+    --frame: 8px;
+  }
+  .lv h3 {
+    font-size: 14px;
+  }
+  .lv .stars .ico {
+    width: 15px;
+    height: 15px;
+  }
+  .select footer {
+    gap: 2px;
+    padding-bottom: calc(var(--sab) + 4px);
+  }
+  .select footer .pbtn.sm {
+    --h: 34px;
+  }
+  .select footer .label {
+    font-size: 11px;
+  }
+  .title {
+    padding-bottom: calc(var(--sab) + 16px);
+  }
   .dialog {
     width: min(640px, calc(100vw - 2 * var(--edge)));
   }
@@ -1334,4 +1380,40 @@ p {
   .wavebtn.call {
     animation: none;
   }
+}
+
+/* the phone-sideways button and its hint for browsers that cannot turn the screen themselves */
+.pbtn.orient[hidden] {
+  display: none;
+}
+.pbtn.orient .rot {
+  display: inline-block;
+  width: 1.05em;
+  height: 1.05em;
+  margin-right: 0.3em;
+  vertical-align: -0.12em;
+}
+.orienthint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--sab) + 12px);
+  transform: translateX(-50%) translateY(8px);
+  max-width: calc(100vw - 32px);
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: rgba(20, 12, 34, 0.88);
+  color: #f3e2b8;
+  font-weight: 500;
+  font-size: 14px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s, transform 0.25s;
+}
+.orienthint.on {
+  opacity: 1;
+  transform: translateX(-50%);
+}
+.title .pbtn.orient {
+  --h: clamp(38px, 5.8vmin, 48px);
 }

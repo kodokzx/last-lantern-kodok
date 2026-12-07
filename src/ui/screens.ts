@@ -55,6 +55,8 @@ export class Screens {
       'div.screen.title',
       h('div.corner', h<'button'>('button.rbtn.small', { 'aria-label': 'Options', onClick: click(() => this.show('options')) }, icon('gear'))),
       h<'button'>('button.pbtn.wide.primary', { onClick: click(() => host.toLevels()) }, icon('play'), 'Play'),
+      this.orientButton(),
+      this.orientHint,
     );
 
     // --- level select
@@ -105,7 +107,7 @@ export class Screens {
     );
     const options = h(
       'div.screen.veil',
-      h('div.panel.dialog', h('div.ribbon', 'Options'), this.toggles(), this.fullscreenButton(), h<'button'>('button.pbtn.primary', { onClick: click(() => this.show(this.optionsBack)) }, 'Done')),
+      h('div.panel.dialog', h('div.ribbon', 'Options'), this.toggles(), this.fullscreenButton(), this.orientButton(), h<'button'>('button.pbtn.primary', { onClick: click(() => this.show(this.optionsBack)) }, 'Done')),
     );
 
     // --- result
@@ -118,6 +120,75 @@ export class Screens {
     this.current = 'loading';
     this.syncArt();
     window.addEventListener('resize', () => this.syncArt());
+    const sync = (): void => this.syncOrient();
+    window.addEventListener('resize', sync);
+    window.addEventListener('orientationchange', () => window.setTimeout(sync, 250));
+    document.addEventListener('fullscreenchange', sync);
+    this.syncOrient();
+  }
+
+  // ------------------------------------------------------------------------------------- landscape on a phone
+  private readonly orientBtns: HTMLButtonElement[] = [];
+  private readonly orientHint = h('div.orienthint', 'Turn your phone sideways to play in landscape');
+  private hintTimer = 0;
+  /** True while this page has the screen locked to landscape. */
+  private locked = false;
+
+  /** A phone held upright gets a button that goes full screen and turns the game sideways (where the browser allows). */
+  private orientButton(): HTMLButtonElement {
+    const glyph = h('span.ico.rot', {
+      html:
+        '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+        '<rect x="3" y="8" width="18" height="11" rx="2"/><path d="M7 4h5a5 5 0 0 1 5 5"/><path d="M15 7l2 2 2-2"/></svg>',
+    });
+    const label = h('span', 'Landscape');
+    const b = h<'button'>('button.pbtn.sm.orient', { onClick: () => void this.toggleOrient() }, glyph, label);
+    this.orientBtns.push(b);
+    return b;
+  }
+
+  private async toggleOrient(): Promise<void> {
+    this.host.click();
+    type Lockable = ScreenOrientation & { lock?: (o: string) => Promise<void>; unlock?: () => void };
+    const so = screen.orientation as Lockable | undefined;
+    if (this.locked) {
+      // back to holding it upright
+      try {
+        so?.unlock?.();
+      } catch {
+        /* nothing to undo */
+      }
+      this.locked = false;
+      if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
+      this.syncOrient();
+      return;
+    }
+    const root = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => void };
+    try {
+      // a browser only lets a page turn the screen while it is full screen
+      if (!document.fullscreenElement && root.requestFullscreen) await root.requestFullscreen({ navigationUI: 'hide' });
+      if (!so?.lock) throw new Error('no lock');
+      await so.lock('landscape');
+      this.locked = true;
+    } catch {
+      // iPhone Safari and some others cannot be turned from a page: ask the player to turn the phone
+      if (document.fullscreenElement && !this.locked) await document.exitFullscreen().catch(() => {});
+      this.orientHint.classList.add('on');
+      window.clearTimeout(this.hintTimer);
+      this.hintTimer = window.setTimeout(() => this.orientHint.classList.remove('on'), 3200);
+    }
+    this.syncOrient();
+  }
+
+  private syncOrient(): void {
+    const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820;
+    const upright = window.innerHeight > window.innerWidth;
+    if (!document.fullscreenElement) this.locked = false;
+    if (!upright) this.orientHint.classList.remove('on');
+    for (const b of this.orientBtns) {
+      b.hidden = !phone || (!upright && !this.locked);
+      b.lastElementChild!.textContent = this.locked ? 'Portrait' : 'Landscape';
+    }
   }
 
   private optionsBack: ScreenName = 'title';
