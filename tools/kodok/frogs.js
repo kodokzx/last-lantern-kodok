@@ -387,9 +387,10 @@ function hat(c, P, pal, fx, back, side) {
   c.rotate(rad(h.rot ?? 0));
   if (pal.hat === 'beret') {
     // tilted over the left eye
-    const bx = back ? 52 : -52 + fx * 0.9;
+    // in 3/4 the beret sits down on the far eye bulge instead of floating between the two
+    const bx = back ? 52 : side ? -20 : -52;
     c.save();
-    c.translate(bx, -214);
+    c.translate(bx, side ? -204 : -214);
     c.rotate(rad(back ? 14 : -14));
     const navy = { base: '#2f3552', sh: '#1d2138', lt: '#5a6496' };
     paint(c, () => circ(c, 0, -18, 6.5), navy, { lw: 3.5, sx: 2, sy: 2 });

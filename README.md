@@ -12,7 +12,8 @@ on phone or desktop.
 
 This is a fork of [kevintngo/last-lantern](https://github.com/kevintngo/last-lantern) by Kevin Ngo (MIT). The only
 change is who fights for the lantern: the three fighters on the player's side are redrawn as the Kodok Studio frogs.
-The monsters, maps, towers, sound and rules are the original game's.
+The title painting is repainted with the same three frogs on the wall. The monsters, maps, towers, sound and rules
+are the original game's.
 
 | In the game | Now |
 | --- | --- |
@@ -22,7 +23,9 @@ The monsters, maps, towers, sound and rules are the original game's.
 
 The frogs are drawn in code in `tools/kodok/` (`frogs.js` for the frog and props, `poses.js` for every drawing).
 `node tools/kodok/render.mjs` renders them with Playwright and `python -I tools/kodok/pack.py` packs them into
-`public/assets/atlas/` and `src/data/atlas.json`. `python -I tools/kodok/restore.py` puts the original fighters back.
+`public/assets/atlas/` and `src/data/atlas.json`. The title paintings are rebuilt by `node tools/kodok/title/render.mjs` then `python -I tools/kodok/title/title.py`
+(the people are masked out and the hole filled, then the frogs are graded to the painting's moonlight).
+`python -I tools/kodok/restore.py` puts the original fighters and title paintings back.
 
 ## How it plays
 
