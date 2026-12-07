@@ -13,3 +13,7 @@ tools/specs/
 
 .DS_Store
 __pycache__/
+
+# Kodok edition: rendered drawings and contact sheets are rebuilt by tools/kodok (render.mjs + pack.py)
+tools/kodok/frames/
+tools/kodok/preview_*.png

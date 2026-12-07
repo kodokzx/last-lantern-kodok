@@ -5,7 +5,24 @@
 A hand-drawn tower defense game. Eight lands, eight casts of monsters, one flame to keep alight. It runs in the browser,
 on phone or desktop.
 
-**[Play it here](https://kevintngo.github.io/last-lantern/)**
+**[Play the Kodok edition](https://kodokzx.github.io/last-lantern-kodok/)** ·
+[Play the original](https://kevintngo.github.io/last-lantern/)
+
+## Kodok Studio edition
+
+This is a fork of [kevintngo/last-lantern](https://github.com/kevintngo/last-lantern) by Kevin Ngo (MIT). The only
+change is who fights for the lantern: the three fighters on the player's side are redrawn as the Kodok Studio frogs.
+The monsters, maps, towers, sound and rules are the original game's.
+
+| In the game | Now |
+| --- | --- |
+| Archers on the Archer Roost | **Ade** (navy beret) with a bow of flaming arrows |
+| Guards from the Guard Post | **Irfan** (peci, beard) with the flame shield and a short sword |
+| Lamplighters from Call the Watch | **Difda** (light blue) with a lantern and a pitchfork |
+
+The frogs are drawn in code in `tools/kodok/` (`frogs.js` for the frog and props, `poses.js` for every drawing).
+`node tools/kodok/render.mjs` renders them with Playwright and `python -I tools/kodok/pack.py` packs them into
+`public/assets/atlas/` and `src/data/atlas.json`. `python -I tools/kodok/restore.py` puts the original fighters back.
 
 ## How it plays
 

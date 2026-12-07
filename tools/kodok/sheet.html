@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>kodok frames</title>
+<body style="margin:0;background:#77788c">
+<canvas id="c" width="1400" height="1000"></canvas>
+<script src="frogs.js"></script>
+<script src="poses.js"></script>
+<script>
+  // Draw one drawing at supersample SS into the canvas, feet at (OX, OY); returns a PNG data URL.
+  const OX = 700, OY = 820;
+  window.drawOne = (sheet, anim, i, SS) => {
+    const S = window.SHEETS[sheet];
+    const cv = document.getElementById('c');
+    const c = cv.getContext('2d');
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, cv.width, cv.height);
+    c.translate(OX, OY - (S.lift || 0) * SS);
+    c.scale(S.scale * SS, S.scale * SS);
+    const P = S.anims[anim](i);
+    P.who = S.who;
+    window.KODOK.drawFrog(c, P);
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    window.KODOK.grain(c, cv.width, cv.height, i + anim.length * 17);
+    return cv.toDataURL('image/png');
+  };
+  window.listAnims = () => Object.fromEntries(Object.entries(window.SHEETS).map(([k, s]) => [k, Object.keys(s.anims)]));
+  window.ORIGIN = [OX, OY];
+</script>
