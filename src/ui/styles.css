@@ -1417,3 +1417,102 @@ p {
 .title .pbtn.orient {
   --h: clamp(38px, 5.8vmin, 48px);
 }
+
+/* ---- Kodok missions: the campaign/mission switch, mission cards and the briefing */
+.select .modes {
+  flex: none;
+  margin-top: clamp(4px, 1vmin, 10px);
+}
+.lv.mission .frame {
+  overflow: visible;
+}
+.lv.mission .who {
+  position: absolute;
+  left: calc(var(--frame) * -0.6);
+  bottom: calc(var(--frame) * -0.7);
+  width: 34%;
+  height: auto;
+  filter: drop-shadow(0 3px 2px rgba(10, 4, 20, 0.6));
+}
+.lv.mission .rule {
+  position: absolute;
+  right: 4%;
+  top: 6%;
+  max-width: 64%;
+  padding: 0.25em 0.6em;
+  border-radius: 0.6em;
+  background: rgba(120, 184, 74, 0.94);
+  border: 2px solid #23400f;
+  color: #13240c;
+  font-weight: 800;
+  font-size: clamp(10px, 1.6vmin, 14px);
+  line-height: 1.15;
+  text-align: right;
+  text-shadow: none;
+}
+.dialog.brief {
+  width: min(600px, calc(100vw - 2 * var(--edge)));
+}
+.brief .say {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 2vmin, 16px);
+  text-align: left;
+}
+.brief .face {
+  flex: none;
+  width: clamp(84px, 17vmin, 150px);
+  height: auto;
+  filter: drop-shadow(0 3px 0 rgba(18, 8, 30, 0.3));
+}
+.brief .words b {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(17px, 3vmin, 24px);
+  color: var(--red);
+}
+.brief .words p {
+  margin: 0.2em 0 0;
+  font-weight: 700;
+  font-size: clamp(14px, 2.4vmin, 18px);
+  line-height: 1.28;
+  color: var(--ink);
+}
+.brief .rulebox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.4em 1.1em;
+  border-radius: 0.7em;
+  background: rgba(120, 184, 74, 0.25);
+  border: 2px dashed #4f8a2c;
+  color: var(--ink);
+}
+.brief .rulebox span {
+  font-weight: 500;
+  font-size: clamp(12px, 1.9vmin, 14px);
+  color: var(--ink-soft);
+}
+.brief .rulebox b {
+  font-weight: 800;
+  font-size: clamp(15px, 2.6vmin, 20px);
+}
+/* the mission's rule, kept in view while playing */
+.mtag {
+  position: absolute;
+  left: calc(var(--sal) + var(--edge));
+  top: calc(var(--sat) + var(--edge) + var(--bar) + 8px);
+  max-width: min(46vw, 420px);
+  padding: 0.2em 0.8em;
+  border-radius: 0.8em;
+  background: rgba(120, 184, 74, 0.9);
+  border: 2px solid #23400f;
+  color: #13240c;
+  font-weight: 800;
+  font-size: clamp(11px, 1.8vmin, 15px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}

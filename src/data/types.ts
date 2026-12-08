@@ -225,4 +225,18 @@ export interface LevelDef {
   waves: WaveDef[];
   theme: LevelTheme;
   power: PowerKind;
+  /** Set only on a Kodok mission: the special rules of that night. */
+  rules?: MissionRules;
+}
+
+/** The rules a Kodok mission plays a level under. */
+export interface MissionRules {
+  /** Only these towers may be built (the level's own tower too, if it is listed). */
+  towers?: TowerKind[];
+  /** The lantern starts with this many lives instead of 20. */
+  lives?: number;
+  /** No Ember Rain and no Call the Watch. */
+  noSpells?: boolean;
+  /** The mission's name and rule, shown on the playfield. */
+  label?: string;
 }

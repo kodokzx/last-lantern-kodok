@@ -351,7 +351,9 @@ export class Game {
   /** The towers on offer here: the core four, and this level's own (key 5). */
   get buildKinds(): TowerKind[] {
     const u = uniqueTower(this.level.id);
-    return u ? [...TOWER_ORDER, u] : TOWER_ORDER;
+    const all = u ? [...TOWER_ORDER, u] : TOWER_ORDER;
+    const allow = this.level.rules?.towers;
+    return allow ? all.filter((k) => allow.includes(k)) : all;
   }
 
   /** Keys 1-5: build on the open pad, or on the pad under the pointer, or arm for the next pad tapped. */

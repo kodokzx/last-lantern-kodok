@@ -1104,7 +1104,7 @@ export class GameView {
     this.bolts = this.bolts.filter((b) => b.t < b.dur);
     for (const s of this.scorch) s.t += simDt;
     this.scorch = this.scorch.filter((s) => s.t < 14);
-    const target = 0.28 + 0.72 * (Math.min(20, w.lives + this.livesInFlight) / 20);
+    const target = 0.28 + 0.72 * (Math.min(w.startLives, w.lives + this.livesInFlight) / w.startLives);
     this.flame += (target - this.flame) * Math.min(1, dt * 2.5);
     this.gutter = Math.max(0, this.gutter - dt * 1.4);
     this.shake = Math.max(0, this.shake - dt * 2.6);

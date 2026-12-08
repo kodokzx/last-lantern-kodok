@@ -1,7 +1,8 @@
 import { AudioEngine } from './audio/audio';
 import { Save } from './core/save';
 import { LEVELS } from './data/levels';
-import type { EnemyKind, Variant } from './data/types';
+import { MISSIONS, missionLevel } from './data/missions';
+import type { EnemyKind, LevelDef, Variant } from './data/types';
 import { Game, type GameCallbacks } from './game/game';
 import { castFaces, castSheets } from './game/sprites';
 import { Input } from './input/input';
@@ -26,6 +27,8 @@ export class App {
   readonly input: Input;
   game: Game | null = null;
   private levelIndex = 0;
+  /** The Kodok mission being played, or null on the campaign. */
+  private missionIndex: number | null = null;
   private variant: Variant = 'wide';
   private busy = false;
   private bossMusic = false;
@@ -40,11 +43,12 @@ export class App {
     this.screens = new Screens(ui, {
       save: this.save,
       play: (i) => void this.startLevel(i),
+      playMission: (i) => void this.startMission(i),
       resume: () => this.setPaused(false),
-      restart: () => void this.startLevel(this.levelIndex),
+      restart: () => void (this.missionIndex !== null ? this.startMission(this.missionIndex) : this.startLevel(this.levelIndex)),
       toLevels: () => void this.toMenu('select'),
       toTitle: () => void this.toMenu('title'),
-      next: () => void this.startLevel(Math.min(LEVELS.length - 1, this.levelIndex + 1)),
+      next: () => void (this.missionIndex !== null ? this.startMission(Math.min(MISSIONS.length - 1, this.missionIndex + 1)) : this.startLevel(Math.min(LEVELS.length - 1, this.levelIndex + 1))),
       changed: () => this.applySettings(),
       click: () => this.audio.sfx('click'),
     });
@@ -145,13 +149,28 @@ export class App {
   // ------------------------------------------------------------------------------------------- moving between screens
   async startLevel(index: number): Promise<void> {
     if (this.busy) return;
+    this.missionIndex = null;
+    this.levelIndex = index;
+    this.screens.mode = 'campaign';
+    await this.run(LEVELS[index]);
+  }
+
+  /** A Kodok mission: one of the painted maps under that mission's special rules. */
+  async startMission(index: number): Promise<void> {
+    if (this.busy) return;
+    const m = MISSIONS[index];
+    this.missionIndex = index;
+    this.screens.mode = 'missions';
+    this.levelIndex = LEVELS.findIndex((l) => l.id === m.base);
+    await this.run(missionLevel(m));
+  }
+
+  private async run(level: LevelDef): Promise<void> {
     this.busy = true;
     window.clearTimeout(this.endTimer);
     await this.screens.fade(true);
     this.screens.show(null);
     this.hud.show(false);
-    const level = LEVELS[index];
-    this.levelIndex = index;
     this.variant = this.pickVariant();
     const cb: GameCallbacks = {
       sfx: (name, mapX, gain) => this.audio.sfx(name, mapX === undefined ? 0 : this.pan(mapX), gain),
@@ -214,15 +233,17 @@ export class App {
     const g = this.game;
     if (!g) return;
     const level = LEVELS[this.levelIndex];
-    const best = won ? this.save.record(level.id, this.save.data.difficulty, stars) : false;
+    const mi = this.missionIndex;
+    const diff = this.save.data.difficulty;
+    const best = !won ? false : mi !== null ? this.save.recordMission(MISSIONS[mi].id, diff, stars) : this.save.record(level.id, diff, stars);
     this.audio.music(null);
     this.endTimer = window.setTimeout(
       () => {
         if (this.game !== g) return;
         this.audio.sfx(won ? 'victory' : 'defeat');
         this.screens.result({
-          won, stars, level: this.levelIndex, kills: g.world.kills, lives: g.world.lives, best,
-          hasNext: this.levelIndex < LEVELS.length - 1,
+          won, stars, level: this.levelIndex, kills: g.world.kills, lives: g.world.lives, best, startLives: g.world.startLives, mission: mi,
+          hasNext: mi !== null ? mi < MISSIONS.length - 1 : this.levelIndex < LEVELS.length - 1,
           onStar: () => this.audio.sfx('star'),
         });
       },
@@ -268,6 +289,10 @@ export class App {
       this.screens.show('title');
       return true;
     }
+    if (cur === 'brief') {
+      this.screens.show('select');
+      return true;
+    }
     if (cur === 'select') {
       this.screens.show('title');
       return true;
@@ -310,7 +335,7 @@ export class App {
     if (!g) return;
     // a phone turned on its side before anything is built: quietly swap to the layout painted for that shape
     if (this.pickVariant() !== this.variant && g.world.waveIndex < 0 && g.world.towers.length === 0 && !this.busy && !g.ended) {
-      void this.startLevel(this.levelIndex);
+      void (this.missionIndex !== null ? this.startMission(this.missionIndex) : this.startLevel(this.levelIndex));
       return;
     }
     g.insetTop = this.hud.topInset;

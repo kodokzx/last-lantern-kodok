@@ -10,11 +10,13 @@ export interface SaveData {
   music: boolean;
   sound: boolean;
   film: boolean;
+  /** Best stars per Kodok mission and difficulty. */
+  missions: Record<string, Partial<Record<Difficulty, number>>>;
   /** Foes whose introduction card has been shown. */
   met: string[];
 }
 
-const fresh = (): SaveData => ({ v: 1, stars: {}, difficulty: 'normal', music: true, sound: true, film: true, met: [] });
+const fresh = (): SaveData => ({ v: 1, stars: {}, difficulty: 'normal', music: true, sound: true, film: true, met: [], missions: {} });
 
 export class Save {
   data: SaveData = fresh();
@@ -41,6 +43,17 @@ export class Save {
 
   starsFor(level: LevelId, difficulty: Difficulty): number {
     return this.data.stars[level]?.[difficulty] ?? 0;
+  }
+
+  missionStars(id: string, difficulty: Difficulty): number {
+    return this.data.missions[id]?.[difficulty] ?? 0;
+  }
+
+  recordMission(id: string, difficulty: Difficulty, stars: number): boolean {
+    if (stars <= this.missionStars(id, difficulty)) return false;
+    (this.data.missions[id] ??= {})[difficulty] = stars;
+    this.write();
+    return true;
   }
 
   record(level: LevelId, difficulty: Difficulty, stars: number): boolean {

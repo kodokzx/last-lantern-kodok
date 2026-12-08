@@ -48,6 +48,7 @@ export class Hud {
   private readonly speedBtn: HTMLButtonElement;
   private readonly speedTag: HTMLElement;
   private readonly spellBtn: Record<SpellKind, HTMLButtonElement>;
+  private readonly missionTag: HTMLElement;
   private readonly spellCool: Record<SpellKind, HTMLElement>;
   private readonly spellSecs: Record<SpellKind, HTMLElement>;
   private readonly spellWas: Record<SpellKind, boolean> = { ember: true, watch: true };
@@ -160,6 +161,7 @@ export class Hud {
     this.hintText = h('span');
     this.hint = h('div.plank.hint.hide', this.hintText);
     this.banner = h('div.banner');
+    this.missionTag = h('div.mtag');
     this.foe = h('div.panel.thin.foe.hide');
     this.foe.addEventListener('click', () => this.nextFoe());
     this.fly = h('div');
@@ -179,6 +181,7 @@ export class Hud {
       h('div.hud-bottom', h('div.spells', this.spellBtn.ember, this.spellBtn.watch, this.powerBtn), h('div.wavebox', this.waveInfo, this.waveBtn)),
       this.hint,
       this.banner,
+      this.missionTag,
       this.foe,
       this.card,
       this.fly,
@@ -211,6 +214,10 @@ export class Hud {
     this.foe.classList.add('hide');
     this.banner.className = 'banner';
     this.vWaveOf.textContent = '/' + game.world.totalWaves;
+    // a Kodok mission may take the two spells away
+    for (const b of Object.values(this.spellBtn)) b.style.display = game.level.rules?.noSpells ? 'none' : '';
+    this.missionTag.textContent = game.level.rules?.label ? 'Misi Kodok: ' + game.level.rules.label : '';
+    this.missionTag.style.display = game.level.rules?.label ? '' : 'none';
     this.gateLayer.replaceChildren();
     this.gates.length = 0;
     const n = game.layout.entrances.length;

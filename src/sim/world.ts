@@ -263,6 +263,8 @@ export class World {
   events: GameEvent[] = [];
   gold: number;
   lives = START_LIVES;
+  /** The lives the lantern started with (20, or fewer on some Kodok missions). */
+  readonly startLives: number;
   kills = 0;
   time = 0;
   /** Index of the wave now arriving; -1 before the first one is called. */
@@ -287,10 +289,18 @@ export class World {
     this.paths = layout.paths.map((p) => new Path(p, layout.ppu, layout.k));
     this.pads = layout.pads.map((p) => ({ x: p[0] / layout.ppu, y: p[1] / (layout.ppu * layout.k), tower: null }));
     this.gold = level.startGold;
+    this.lives = this.startLives = level.rules?.lives ?? START_LIVES;
     this.rng = new Rng(seed);
     // the two layouts of a level are evened out by how tough their foes are
     this.hpScale = DIFFICULTY_HP[difficulty] * (level.layoutHp?.[variant] ?? 1);
     this.mech = new Mech(this, DIFFICULTY_HP[difficulty]);
+  }
+
+  /** Stars for a win: 18+ and 6+ lives of 20 on the campaign, the same shares of the start on a mission. */
+  starsNow(): number {
+    if (!this.level.rules) return this.lives >= 18 ? 3 : this.lives >= 6 ? 2 : 1;
+    const f = this.lives / this.startLives;
+    return f >= 0.9 ? 3 : f >= 0.3 ? 2 : 1;
   }
 
   get totalWaves(): number {
@@ -327,6 +337,8 @@ export class World {
 
   /** Whether this kind of tower can go up here at all: a level's own tower only on that level, and one at a time. */
   canBuildKind(kind: TowerKind): boolean {
+    const allow = this.level.rules?.towers;
+    if (allow && !allow.includes(kind)) return false;
     const home = TOWERS[kind].home;
     return !home || (home === this.level.id && !this.towers.some((t) => t.kind === kind));
   }
@@ -433,7 +445,7 @@ export class World {
   }
 
   canCast(kind: SpellKind): boolean {
-    return this.state === 'play' && this.cooldown[kind] <= 0;
+    return this.state === 'play' && !this.level.rules?.noSpells && this.cooldown[kind] <= 0;
   }
 
   cast(kind: SpellKind, x: number, y: number): boolean {
@@ -744,7 +756,7 @@ export class World {
       this.events.push({ type: 'end', won: false, stars: 0 });
     } else if (this.waveIndex === this.level.waves.length - 1 && this.queue.length === 0 && this.enemies.length === 0) {
       this.state = 'won';
-      this.events.push({ type: 'end', won: true, stars: this.lives >= 18 ? 3 : this.lives >= 6 ? 2 : 1 });
+      this.events.push({ type: 'end', won: true, stars: this.starsNow() });
     }
   }
 
